@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "prempti-langchain"
+version = "0.1.0"
+description = "LangChain telemetry for the Prempti coding_agent source"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["langchain-core>=0.3,<2"]
+
+[project.optional-dependencies]
+guardrails = ["langchain>=1,<2"]
+
+[tool.setuptools]
+py-modules = ["prempti_langchain", "prempti_langchain_guard"]

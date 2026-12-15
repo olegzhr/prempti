@@ -47,6 +47,8 @@ impl Verdict {
             "id": id,
             "decision": decision,
             "reason": reason,
+            // A LangChain client requires this capability before trusting allow.
+            "langchain_url_guard": true,
         })
         .to_string()
     }
@@ -172,6 +174,7 @@ mod tests {
     #[test]
     fn response_allow_has_empty_reason() {
         let v = parse(&Verdict::Allow.to_response_json("id1"));
+        assert_eq!(v["langchain_url_guard"], true);
         assert_eq!(v["id"], "id1");
         assert_eq!(v["decision"], "allow");
         assert_eq!(v["reason"], "");

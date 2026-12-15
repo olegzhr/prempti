@@ -15,6 +15,7 @@
     file=%tool.real_file_path file_name=%tool.file_name raw_file=%tool.file_path
     patch_op=%tool.patch_op
     command=%tool.input_command
+    url=%tool.input_url
     input=%tool.input
   priority: DEBUG
   source: coding_agent

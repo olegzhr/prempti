@@ -222,7 +222,7 @@ impl ExtractPlugin for CodingAgentPlugin {
             .with_description("Shell command (Bash tool calls only)"),
         field("tool.input_url", &Self::extract_tool_input_url)
             .with_display("Fetch URL")
-            .with_description("Target URL from tool_input.url (WebFetch tool calls only; excludes the prompt)"),
+            .with_description("Target URL for WebFetch or a configured LangChain URL policy check"),
         field("tool.file_path", &Self::extract_file_path)
             .with_display("File Path")
             .with_description("Target file path, raw from tool_input.file_path (Write/Edit/Read only)"),
