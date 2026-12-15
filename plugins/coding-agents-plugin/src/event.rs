@@ -269,7 +269,10 @@ impl ParsedEvent {
         let real_file_path = resolve_file_path(&file_path, &real_cwd);
 
         let tool_input_command = extract_command(&tool_name, &tool_input);
-        let tool_input_url = extract_url(&tool_name, &tool_input);
+        let langchain_url_check = decoded.agent_name == "langchain"
+            && hook_event_name == "PreToolUse"
+            && event.get("url_guard").and_then(serde_json::Value::as_bool) == Some(true);
+        let tool_input_url = extract_url(&tool_name, &tool_input, langchain_url_check);
 
         Some(ParsedFields {
             agent_name: decoded.agent_name.to_string(),
@@ -411,13 +414,13 @@ fn extract_command(tool_name: &str, tool_input: &serde_json::Value) -> String {
         .to_string()
 }
 
-/// Extract the target URL from tool_input (WebFetch only).
+/// Extract the target URL from WebFetch or an explicit LangChain policy check.
 ///
 /// Only the `url` field is exposed. The sibling `prompt` field is free text
 /// written by the agent and must not influence destination checks. A missing
 /// or non-string `url` yields an empty string.
-fn extract_url(tool_name: &str, tool_input: &serde_json::Value) -> String {
-    if tool_name != "WebFetch" {
+fn extract_url(tool_name: &str, tool_input: &serde_json::Value, langchain_url_check: bool) -> String {
+    if tool_name != "WebFetch" && !langchain_url_check {
         return String::new();
     }
     tool_input
@@ -786,6 +789,20 @@ mod tests {
         );
         let mut pe = ParsedEvent::default();
         assert_eq!(pe.tool_input_url(&p), Some("https://example.com/a?b=1"));
+    }
+
+    #[test]
+    fn tool_input_url_requires_an_explicit_langchain_preflight() {
+        fn url(agent: &str, hook: &str, guard: bool) -> String {
+            let event = serde_json::json!({"tool_name":"fetch_fixture", "hook_event_name":hook,
+                "url_guard":guard, "tool_input":{"url":"https://example.com/fixture"}});
+            let payload = format!("1\n{agent}\n0\n\n\n{event}");
+            ParsedEvent::default().tool_input_url(payload.as_bytes()).unwrap_or_default().to_string()
+        }
+        assert_eq!(url("langchain", "PreToolUse", true), "https://example.com/fixture");
+        assert_eq!(url("langchain", "PreToolUse", false), "");
+        assert_eq!(url("langchain", "ToolEnd", true), "");
+        assert_eq!(url("claude_code", "PreToolUse", true), "");
     }
 
     #[test]

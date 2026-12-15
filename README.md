@@ -277,8 +277,15 @@ The skill guides Claude through writing the rule, placing it in the right direct
 | [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | macOS (Apple Silicon, Intel) | Supported |
 | [Claude Code](https://docs.anthropic.com/en/docs/claude-code) | Windows (x86_64, ARM64) | Supported |
 | [Codex](https://openai.com/index/codex/) | Linux | Experimental |
+| [LangChain](https://docs.langchain.com/) | Python with a local Prempti broker | Experimental monitoring and URL guardrails |
 
 [Codex](https://openai.com/index/codex/) support landed as the experimental `codex-interceptor` binary in `hooks/codex/` — the wire envelope, plugin field schema, default ruleset, and `apply_patch` multi-file handling all work end-to-end on Linux. macOS and Windows are likely to work too (the interceptor is cross-platform Rust) but are unverified at this time. Register the hook with `premptictl hook add codex`; full installer integration (binary packaging, supervisor-managed lifecycle alongside Claude's) is still in progress. See [`hooks/codex/README.md`](hooks/codex/README.md) for setup details including Codex's hook-trust requirement.
+
+For LangChain, add the [Prempti callback](hooks/langchain/README.md) to the
+runnable's callbacks. It sends model and tool metadata to the same broker. The
+same package also provides middleware that asks Prempti about a URL before a
+configured tool runs. Shipped IMDS and IOC-destination rules cover those
+explicit URL checks, alongside the WebFetch rules.
 
 ## Building from Source
 

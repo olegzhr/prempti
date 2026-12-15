@@ -85,7 +85,7 @@ One Falco data source: **`coding_agent`**. Two field namespaces:
 | Field | Type | Description |
 |-------|------|-------------|
 | `correlation.id` | u64 | Broker-assigned cryptographically random correlation nonce (always > 0) |
-| `agent.name` | string | Coding agent identifier (`claude_code` or `codex`) |
+| `agent.name` | string | Coding agent identifier (`claude_code`, `codex`, or `langchain`) |
 | `agent.os` | string | Host OS — `linux`, `macos`, `windows`, or `unknown` (static per build, derived from `cfg!(target_os)`) |
 | `agent.pid` | u64 | PID of the agent process that invoked the hook (the interceptor's immediate parent). `0` when the platform lookup fails. Lets a side-by-side vanilla Falco correlate hook events with syscall events emitted by the same agent instance via `proc.apid[]`. |
 | `agent.hook_event_name` | string | Lifecycle hook type (e.g., `PreToolUse`) |
@@ -97,7 +97,7 @@ One Falco data source: **`coding_agent`**. Two field namespaces:
 | `tool.name` | string | Tool name (e.g., `Bash`, `Write`, `Edit` for Claude Code; `Bash`, `apply_patch`, `mcp__<server>__<tool>` for Codex) |
 | `tool.input` | string | Full tool input as JSON |
 | `tool.input_command` | string | Shell command (Bash tool calls) |
-| `tool.input_url` | string | Target URL (WebFetch tool calls only; excludes the prompt) |
+| `tool.input_url` | string | Target URL for WebFetch or an explicit LangChain URL policy check (excludes prompts and other arguments) |
 | `tool.file_path` | string | Target file path. Raw from `tool_input.file_path` for Claude Code's `Write`/`Edit`/`Read`; for Codex `apply_patch` synthetic events the broker injects the per-event path parsed from the patch envelope. Empty otherwise. |
 | `tool.file_name` | string | Final component of `tool.file_path` before symlink resolution. Use alongside the canonical basename for name-based policies. |
 | `tool.real_file_path` | string | Target file path, resolved to absolute canonical path. Relative paths resolved against `agent.cwd`. Populated whenever `tool.file_path` is. |
